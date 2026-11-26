@@ -349,7 +349,7 @@ section Map
 variable {R S T : Type*} [Monoid R] [Star R] [StarMul R] [Monoid S] [Star S]
   [StarMul S] [Monoid T] [Star T] [StarMul T]
 
-lemma map_mem {F : Type*} [FunLike F R S] [StarHomClass F R S] [MonoidHomClass F R S]
+lemma map_mem {F : Type*} [FunLike F R S] [StarHomClass F R S] [MonoidHomClass F]
     (f : F) {r : R} (hr : r ∈ unitary R) : f r ∈ unitary S := by
   rw [mem_iff] at hr
   simpa [map_star, map_mul] using! And.intro congr(f $(hr.1)) congr(f $(hr.2))
