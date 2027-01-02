@@ -235,7 +235,7 @@ theorem continuous_kernel_iff_continuous_eval :
 variable {H} in
 theorem continuous_of_continuous_kernel (h : Continuous (fun p : X × X => kernel H p.1 p.2))
     (f : H) : Continuous f :=
-  Continuous.clm_apply ((continuous_kernel_iff_continuous_eval H).mp h) continuous_const
+  ((continuous_kernel_iff_continuous_eval H).mp h).eval_const _
 
 end continuous
 

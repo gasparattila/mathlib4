@@ -337,7 +337,7 @@ theorem ContinuousOn.curveIntegrable_of_contDiffOn [NormedSpace ℝ E] {s : Set 
     CurveIntegrable ω γ := by
   apply ContinuousOn.intervalIntegrable_of_Icc zero_le_one
   simp only [funext (curveIntegralFun_def ω γ)]
-  apply ContinuousOn.clm_apply
+  apply ContinuousOn.eval
   · exact hω.comp (by fun_prop) fun _ _ ↦ hγs _
   · exact hγ.continuousOn_derivWithin uniqueDiffOn_Icc_zero_one le_rfl
 

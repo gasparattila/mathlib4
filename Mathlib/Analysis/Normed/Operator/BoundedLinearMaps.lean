@@ -466,31 +466,27 @@ theorem ContinuousWithinAt.clm_comp {g : X → F →L[𝕜] G} {f : X → E →L
     ContinuousWithinAt (fun x => (g x).comp (f x)) s x :=
   (compL 𝕜 E F G).continuous₂.continuousAt.comp_continuousWithinAt (hg.prodMk hf)
 
-@[continuity, fun_prop]
+@[deprecated Continuous.eval +typeChanged (since := "2027-01-02")]
 theorem Continuous.clm_apply {f : X → E →L[𝕜] F} {g : X → E}
     (hf : Continuous f) (hg : Continuous g) : Continuous (fun x ↦ f x (g x)) :=
-  isBoundedBilinearMap_apply.continuous.comp₂ hf hg
+  hf.eval hg
 
-instance : ContinuousEval (E →L[𝕜] F) E F where
-  continuous_eval := Continuous.clm_apply continuous_fst continuous_snd
-
-@[fun_prop]
+@[deprecated ContinuousOn.eval +typeChanged (since := "2027-01-02")]
 theorem ContinuousOn.clm_apply {f : X → E →L[𝕜] F} {g : X → E}
     {s : Set X} (hf : ContinuousOn f s) (hg : ContinuousOn g s) :
     ContinuousOn (fun x ↦ f x (g x)) s :=
-  (isBoundedBilinearMap_apply (𝕜 := 𝕜) (F := F)).continuous.comp_continuousOn (hf.prodMk hg)
+  hf.eval hg
 
-@[continuity, fun_prop]
+@[deprecated ContinuousAt.eval +typeChanged (since := "2027-01-02")]
 theorem ContinuousAt.clm_apply {X} [TopologicalSpace X] {f : X → E →L[𝕜] F} {g : X → E} {x : X}
     (hf : ContinuousAt f x) (hg : ContinuousAt g x) : ContinuousAt (fun x ↦ f x (g x)) x :=
-  isBoundedBilinearMap_apply.continuous.continuousAt.comp₂ hf hg
+  hf.eval hg
 
-@[continuity, fun_prop]
+@[deprecated ContinuousWithinAt.eval +typeChanged (since := "2027-01-02")]
 theorem ContinuousWithinAt.clm_apply {X} [TopologicalSpace X] {f : X → E →L[𝕜] F} {g : X → E}
     {s : Set X} {x : X} (hf : ContinuousWithinAt f s x) (hg : ContinuousWithinAt g s x) :
     ContinuousWithinAt (fun x ↦ f x (g x)) s x :=
-  (isBoundedBilinearMap_apply (𝕜 := 𝕜) (F := F)).continuous.continuousAt.comp_continuousWithinAt
-    (hf.prodMk hg)
+  hf.eval hg
 
 @[fun_prop]
 theorem ContinuousWithinAt.continuousLinearMapCoprod

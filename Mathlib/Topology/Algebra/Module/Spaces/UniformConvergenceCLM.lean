@@ -6,7 +6,7 @@ Authors: Anatole Dedecker, Yury Kudryashov
 module
 
 public import Mathlib.Analysis.LocallyConvex.Bounded
-public import Mathlib.Topology.Hom.ContinuousEvalConst
+public import Mathlib.Topology.Hom.ContinuousEval
 
 import Mathlib.Topology.Algebra.Module.UniformConvergence
 import Mathlib.Topology.Algebra.SeparationQuotient.Section
@@ -217,6 +217,19 @@ theorem continuousEvalConst [TopologicalSpace F] [IsTopologicalAddGroup F]
     have : IsUniformAddGroup F := isUniformAddGroup_of_addCommGroup
     exact (UniformOnFun.uniformContinuous_eval h𝔖 x).continuous.comp
       (isEmbedding_coeFn σ F 𝔖).continuous
+
+theorem continuousEval [TopologicalSpace F] [IsTopologicalAddGroup F]
+    (𝔖 : Set (Set E)) (h𝔖 : ∀ x : E, ∃ s ∈ 𝔖, s ∈ 𝓝 x) :
+    ContinuousEval (E →SLᵤ[σ, 𝔖] F) E F where
+  continuous_eval := continuous_iff_continuousAt.mpr fun ⟨f, x⟩ ↦ by
+    let : UniformSpace F := IsTopologicalAddGroup.rightUniformSpace F
+    have : IsUniformAddGroup F := isUniformAddGroup_of_addCommGroup
+    have h₁ : ContinuousAt (fun fx : (E →ᵤ[𝔖] F) × E ↦ fx.1.toFun _ fx.2) (.ofFun 𝔖 f, x) :=
+      UniformOnFun.continuousAt_eval₂ (β := F) (h𝔖 x) f.continuous.continuousAt
+    have h₂ :
+        Continuous (Prod.map (fun f : E →SLᵤ[σ, 𝔖] F ↦ UniformOnFun.ofFun 𝔖 f) (id : E → E)) :=
+      (isEmbedding_coeFn σ F 𝔖).continuous.prodMap continuous_id
+    exact h₁.comp_of_eq h₂.continuousAt rfl
 
 theorem t2Space [TopologicalSpace F] [IsTopologicalAddGroup F] [T2Space F]
     (𝔖 : Set (Set E)) (h𝔖 : ⋃₀ 𝔖 = univ) : T2Space (E →SLᵤ[σ, 𝔖] F) := by

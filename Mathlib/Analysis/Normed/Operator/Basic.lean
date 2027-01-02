@@ -542,3 +542,11 @@ theorem norm_subtypeL_le (K : Submodule 𝕜 E) : ‖K.subtypeL‖ ≤ 1 :=
 end Submodule
 
 end SemiNormed
+
+instance
+    [NormedField 𝕜] [NormedField 𝕜₂] {σ₁₂ : 𝕜 →+* 𝕜₂}
+    [AddCommGroup E] [Module 𝕜 E] [TopologicalSpace E] [IsNormableSpace 𝕜 E]
+    [AddCommGroup F] [Module 𝕜₂ F] [TopologicalSpace F] [IsTopologicalAddGroup F] :
+    ContinuousEval (E →SL[σ₁₂] F) _ _ :=
+  UniformConvergenceCLM.continuousEval σ₁₂ F _ fun x ↦
+    (exists_mem_isOpen_isVonNBounded 𝕜 x).imp fun _ ⟨h₁, h₂, h₃⟩ ↦ ⟨h₃, h₂.mem_nhds h₁⟩

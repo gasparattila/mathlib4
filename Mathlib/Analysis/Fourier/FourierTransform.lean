@@ -199,10 +199,7 @@ theorem integral_fourierIntegral_swap
       exact he.comp (hL.comp continuous_swap).neg
     have A' : AEStronglyMeasurable (fun p ↦ (g p.1, e (-(L p.2) p.1) • f p.2) : W × V → F × E)
       (Measure.prod ν μ) := hg.1.comp_fst.prodMk A
-    have hM : Continuous (fun q ↦ M q.1 q.2 : F × E → G) :=
-      -- There is no `Continuous.clm_apply` for semilinear continuous maps
-      (M.flip.cont.comp continuous_snd).clm_apply continuous_fst
-    apply hM.comp_aestronglyMeasurable A' -- `exact` works, but `apply` is 10x faster!
+    fun_prop
   · filter_upwards with ⟨ξ, x⟩
     simp only [Function.uncurry_apply_pair, norm_mul, norm_norm, ge_iff_le, ← mul_assoc]
     convert M.le_opNorm₂ (g ξ) (e (-L x ξ) • f x) using 2
