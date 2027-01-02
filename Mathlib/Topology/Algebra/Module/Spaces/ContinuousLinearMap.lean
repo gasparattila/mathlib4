@@ -214,10 +214,7 @@ theorem isEmbedding_postcomp [IsTopologicalAddGroup F] [IsTopologicalAddGroup G]
   .mk (isInducing_postcomp f hf.isInducing) fun _ _ ↦ f.cancel_left hf.injective
 
 variable (G) in
-/-- Pre-composition by a _fixed_ continuous linear map as a continuous linear map.
-
-Note that in non-normed space it is not always true that composition is continuous
-in both variables, so we have to fix one of them. -/
+/-- Pre-composition by a _fixed_ continuous linear map as a continuous linear map. -/
 @[simps! apply]
 def precomp [IsTopologicalAddGroup G] [ContinuousConstSMul 𝕜₃ G] [RingHomSurjective σ]
     [RingHomIsometric σ] (L : E →SL[σ] F) : (F →SL[τ] G) →L[𝕜₃] E →SL[ρ] G where
@@ -225,16 +222,56 @@ def precomp [IsTopologicalAddGroup G] [ContinuousConstSMul 𝕜₃ G] [RingHomSu
   __ := precompUniformConvergenceCLM G { S | IsVonNBounded 𝕜₁ S } { S | IsVonNBounded 𝕜₂ S } L
     (fun _ hS ↦ hS.image L)
 
-variable (E) in
-/-- Post-composition by a _fixed_ continuous linear map as a continuous linear map.
+section compSL
 
-Note that in non-normed space it is not always true that composition is continuous
-in both variables, so we have to fix one of them. -/
-@[simps! apply]
-def postcomp [IsTopologicalAddGroup F] [IsTopologicalAddGroup G] [ContinuousConstSMul 𝕜₃ G]
-    [ContinuousConstSMul 𝕜₂ F] (L : F →SL[τ] G) : (E →SL[σ] F) →SL[τ] E →SL[ρ] G where
-  toFun f := L.comp f
-  __ := postcompUniformConvergenceCLM { S | IsVonNBounded 𝕜₁ S } L
+variable (E F G) [IsTopologicalAddGroup F] [IsTopologicalAddGroup G] [ContinuousConstSMul 𝕜₃ G]
+  [ContinuousConstSMul 𝕜₂ F] (σ : 𝕜₁ →+* 𝕜₂) (τ : 𝕜₂ →+* 𝕜₃) {ρ : 𝕜₁ →+* 𝕜₃}
+  [RingHomCompTriple σ τ ρ]
+
+/-- Composition of continuous semilinear maps as a continuous semibilinear map.
+
+Note that in non-normed spaces it is not always true that composition is jointly continuous
+in both variables. See {name}`ContinuousLinearMap.precomp` for the pre-composition by a fixed
+continuous linear map. -/
+def compSL : (F →SL[τ] G) →L[𝕜₃] (E →SL[σ] F) →SL[τ] E →SL[ρ] G :=
+  letI f : (F →SL[τ] G) →ₗ[𝕜₃] (E →SL[σ] F) →SL[τ] E →SL[ρ] G :=
+    { toFun L :=
+      { -- Override `toFun` so that `simps!` on `postcomp` generates the correct type
+        toFun f := L ∘SL f
+        __ := postcompUniformConvergenceCLM { S | IsVonNBounded 𝕜₁ S } L }
+      map_add' _ _ := rfl
+      map_smul' _ _ := rfl }
+  { toLinearMap := f
+    cont : Continuous f := by
+      apply continuous_of_tendsto_nhds_zero
+      conv =>
+        arg 3
+        rw [ContinuousLinearMap.nhds_zero_eq_of_basis ContinuousLinearMap.hasBasis_nhds_zero]
+      simp_rw [Filter.tendsto_iInf, Filter.tendsto_principal]
+      intro s hs ⟨t, U⟩ ⟨ht, hU⟩
+      rw [ContinuousLinearMap.hasBasis_nhds_zero.eventually_iff]
+      exact ⟨(image2 (· ·) s t, U), ⟨isVonNBounded_image2_apply hs ht, hU⟩,
+        fun f hf g hg x hx => hf _ <| Set.mem_image2_of_mem hg hx⟩ }
+
+@[simp]
+theorem compSL_apply (f : F →SL[τ] G) (g : E →SL[σ] F) :
+    compSL E F G σ τ f g = f.comp g :=
+  rfl
+
+@[fun_prop]
+theorem _root_.Continuous.const_clm_comp {X} [TopologicalSpace X] {f : X → E →SL[σ] F}
+    (hf : Continuous f) (g : F →SL[τ] G) :
+    Continuous (fun x => g.comp (f x) : X → E →SL[ρ] G) :=
+  (compSL E F G σ τ g).continuous.comp hf
+
+end compSL
+
+variable (E) in
+/-- Post-composition by a _fixed_ continuous linear map as a continuous linear map. -/
+@[simps! -isSimp apply]
+abbrev postcomp [IsTopologicalAddGroup F] [IsTopologicalAddGroup G] [ContinuousConstSMul 𝕜₃ G]
+    [ContinuousConstSMul 𝕜₂ F] (L : F →SL[τ] G) : (E →SL[σ] F) →SL[τ] E →SL[ρ] G :=
+  compSL _ _ _ _ _ L
 
 variable (σ F) in
 lemma toUniformConvergenceCLM_continuous [IsTopologicalAddGroup F]
@@ -478,6 +515,32 @@ theorem bilinearRestrictScalars_apply (f : E →L[𝕜] F →L[𝕜'] F') (x : E
     f.bilinearRestrictScalars 𝕝 𝕝' x = (f x).restrictScalars 𝕝' := rfl
 
 end BilinearRestrictScalars
+
+section compL
+
+variable (𝕜 E F G H : Type*) [NormedField 𝕜]
+  [AddCommGroup E] [Module 𝕜 E] [TopologicalSpace E]
+  [AddCommGroup F] [Module 𝕜 F] [TopologicalSpace F]
+  [IsTopologicalAddGroup F] [ContinuousConstSMul 𝕜 F]
+  [AddCommGroup G] [Module 𝕜 G] [TopologicalSpace G]
+  [IsTopologicalAddGroup G] [ContinuousConstSMul 𝕜 G]
+  [AddCommGroup H] [Module 𝕜 H] [TopologicalSpace H]
+
+/-- Composition of continuous linear maps as a continuous bilinear map. -/
+def compL : (F →L[𝕜] G) →L[𝕜] (E →L[𝕜] F) →L[𝕜] E →L[𝕜] G :=
+  compSL E F G (RingHom.id 𝕜) (RingHom.id 𝕜)
+
+@[simp]
+theorem compL_apply (f : F →L[𝕜] G) (g : E →L[𝕜] F) : compL 𝕜 E F G f g = f.comp g :=
+  rfl
+
+variable {𝕜 F G H} in
+/-- Apply `L(x,-)` pointwise to bilinear maps, as a continuous bilinear map -/
+@[simps! apply]
+def precompR (L : H →L[𝕜] F →L[𝕜] G) : H →L[𝕜] (E →L[𝕜] F) →L[𝕜] E →L[𝕜] G :=
+  compL 𝕜 E F G ∘L L
+
+end compL
 
 section Prod
 

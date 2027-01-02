@@ -302,25 +302,10 @@ variable (σ₁₂ σ₂₃ E F G E' F' G')
 
 /-- Composition of continuous semilinear maps as a semibilinear map.
 Do not use: use instead the version `compSL` which outputs a continuous semibilinear map. -/
+@[deprecated compSL +typeChanged (since := "2027-01-02")]
 def compSLₗ : (F' →SL[σ₂₃] G') →ₗ[𝕜₃] (E' →SL[σ₁₂] F') →ₛₗ[σ₂₃] E' →SL[σ₁₃] G' :=
   LinearMap.mk₂'ₛₗ (RingHom.id 𝕜₃) σ₂₃ comp add_comp smul_comp comp_add
     fun c f g => by ext; simp
-
-private lemma exists_eq_compSLₗ :
-    ∃ g : (F' →SL[σ₂₃] G') →L[𝕜₃] (E' →SL[σ₁₂] F') →SL[σ₂₃] E' →SL[σ₁₃] G',
-      ∀ a b, compSLₗ E' F' G' σ₁₂ σ₂₃ a b = g a b := by
-  let : SeminormedAddCommGroup E' := IsNormableSpace.toSeminormedAddCommGroup 𝕜 E'
-  let : NormedSpace 𝕜 E' := IsNormableSpace.toNormedSpace 𝕜 E'
-  let : SeminormedAddCommGroup F' := IsNormableSpace.toSeminormedAddCommGroup 𝕜₂ F'
-  let : NormedSpace 𝕜₂ F' := IsNormableSpace.toNormedSpace 𝕜₂ F'
-  let : SeminormedAddCommGroup G' := IsNormableSpace.toSeminormedAddCommGroup 𝕜₃ G'
-  let : NormedSpace 𝕜₃ G' := IsNormableSpace.toNormedSpace 𝕜₃ G'
-  exact ⟨LinearMap.mkContinuous₂ (compSLₗ E' F' G' σ₁₂ σ₂₃) 1
-    fun f g => by simpa only [one_mul] using! opNorm_comp_le f g, fun a b ↦ rfl⟩
-
-/-- Composition of continuous semilinear maps as a continuous semibilinear map. -/
-def compSL : (F' →SL[σ₂₃] G') →L[𝕜₃] (E' →SL[σ₁₂] F') →SL[σ₂₃] E' →SL[σ₁₃] G' :=
-  (compSLₗ E' F' G' σ₁₂ σ₂₃).mkContinuous₂OfExists (by exact exists_eq_compSLₗ E' F' G' σ₁₂ σ₂₃)
 
 theorem norm_compSL_le : ‖compSL E F G σ₁₂ σ₂₃‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound₂ _ zero_le_one
@@ -328,42 +313,16 @@ theorem norm_compSL_le : ‖compSL E F G σ₁₂ σ₂₃‖ ≤ 1 :=
 
 variable {σ₁₂ σ₂₃ E' F' G'}
 
-@[simp]
-theorem compSL_apply (f : F' →SL[σ₂₃] G') (g : E' →SL[σ₁₂] F') :
-    compSL E' F' G' σ₁₂ σ₂₃ f g = f.comp g :=
-  rfl
-
-theorem _root_.Continuous.const_clm_comp {X} [TopologicalSpace X] {f : X → E' →SL[σ₁₂] F'}
-    (hf : Continuous f) (g : F' →SL[σ₂₃] G') :
-    Continuous (fun x => g.comp (f x) : X → E' →SL[σ₁₃] G') :=
-  (compSL E' F' G' σ₁₂ σ₂₃ g).continuous.comp hf
-
 theorem _root_.Continuous.clm_comp_const {X} [TopologicalSpace X] {g : X → F' →SL[σ₂₃] G'}
     (hg : Continuous g) (f : E' →SL[σ₁₂] F') :
     Continuous (fun x => (g x).comp f : X → E' →SL[σ₁₃] G') :=
   (ContinuousLinearMap.flip (compSL E' F' G' σ₁₂ σ₂₃) f).continuous.comp hg
 
-variable (𝕜 E' Fₗ Fₗ' Gₗ Gₗ')
-
-/-- Composition of continuous linear maps as a continuous bilinear map. -/
-def compL : (Fₗ' →L[𝕜] Gₗ') →L[𝕜] (E' →L[𝕜] Fₗ') →L[𝕜] E' →L[𝕜] Gₗ' :=
-  compSL E' Fₗ' Gₗ' (RingHom.id 𝕜) (RingHom.id 𝕜)
-
+variable (𝕜 Fₗ Gₗ) in
 theorem norm_compL_le : ‖compL 𝕜 E Fₗ Gₗ‖ ≤ 1 :=
   norm_compSL_le ..
 
-@[simp]
-theorem compL_apply (f : Fₗ' →L[𝕜] Gₗ') (g : E' →L[𝕜] Fₗ') : compL 𝕜 E' Fₗ' Gₗ' f g = f.comp g :=
-  rfl
-
-variable (Eₗ Eₗ') {𝕜 E E' Fₗ Fₗ' Gₗ Gₗ'}
-
-/-- Apply `L(x,-)` pointwise to bilinear maps, as a continuous bilinear map -/
-@[simps! apply]
-def precompR (L : E' →L[𝕜] Fₗ' →L[𝕜] Gₗ') : E' →L[𝕜] (Eₗ' →L[𝕜] Fₗ') →L[𝕜] Eₗ' →L[𝕜] Gₗ' :=
-  compL 𝕜 Eₗ' Fₗ' Gₗ' ∘L L
-
-variable [IsTopologicalAddGroup E']
+variable (Eₗ Eₗ') {E} [IsTopologicalAddGroup E']
 
 /-- Apply `L(-,y)` pointwise to bilinear maps, as a continuous bilinear map -/
 def precompL (L : E' →L[𝕜] Fₗ' →L[𝕜] Gₗ') : (Eₗ' →L[𝕜] E') →L[𝕜] Fₗ' →L[𝕜] Eₗ' →L[𝕜] Gₗ' :=
